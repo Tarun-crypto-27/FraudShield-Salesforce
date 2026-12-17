@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <decisions>
+        <description>Determines the action based on the investigation result</description>
+        <name>Check_Investigation_Result</name>
+        <label>Check Investigation Result</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>END_ELEMENT_1</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>Confirmed_Fraud</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Investigation_Result__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Confirmed Fraud</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Resolve_Fraud_Alert</targetReference>
+            </connector>
+            <label>Confirmed Fraud</label>
+        </rules>
+        <rules>
+            <name>False_Positive</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Investigation_Result__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>False Positive</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Mark_False_Positive_Alert</targetReference>
+            </connector>
+            <label>False Positive</label>
+        </rules>
+    </decisions>
+    <description>Automatically updates transaction, fraud alert and case records based on the investigation result.</description>
+    <ends>
+        <name>END_ELEMENT_1</name>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+    </ends>
+    <environments>Default</environments>
+    <interviewLabel>Fraud Investigation Resolution {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Fraud Investigation Resolution</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordUpdates>
+        <name>Clear_Transaction</name>
+        <label>Clear Transaction</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Close_False_Positive_Case</targetReference>
+        </connector>
+        <inputAssignments>
+            <field>Transaction_Status__c</field>
+            <value>
+                <stringValue>Cleared</stringValue>
+            </value>
+        </inputAssignments>
+        <inputReference>$Record.Fraud_Alert__r.Transaction__r</inputReference>
+    </recordUpdates>
+    <recordUpdates>
+        <name>Close_False_Positive_Case</name>
+        <label>Close False Positive Case</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Set_False_Positive_Resolution_Date</targetReference>
+        </connector>
+        <inputAssignments>
+            <field>Status</field>
+            <value>
+                <stringValue>Closed</stringValue>
+            </value>
+        </inputAssignments>
+        <inputReference>$Record.Fraud_Alert__r.Case__r</inputReference>
+    </recordUpdates>
+    <recordUpdates>
+        <name>Close_Fraud_Case</name>
+        <label>Close Fraud Case</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Set_Fraud_Resolution_Date</targetReference>
+        </connector>
+        <inputAssignments>
+            <field>Status</field>
+            <value>
+                <stringValue>Closed</stringValue>
+            </value>
+        </inputAssignments>
+        <inputReference>$Record.Fraud_Alert__r.Case__r</inputReference>
+    </recordUpdates>
+    <recordUpdates>
+        <name>Confirm_Fraud_Transaction</name>
+        <label>Confirm Fraud Transaction</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Close_Fraud_Case</targetReference>
+        </connector>
+        <inputAssignments>
+            <field>Transaction_Status__c</field>
+            <value>
+                <stringValue>Confirmed Fraud</stringValue>
+            </value>
+        </inputAssignments>
+        <inputReference>$Record.Fraud_Alert__r.Transaction__r</inputReference>
+    </recordUpdates>
+    <recordUpdates>
+        <name>Mark_False_Positive_Alert</name>
+        <label>Mark False Positive Alert</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Clear_Transaction</targetReference>
+        </connector>
+        <inputAssignments>
+            <field>Alert_Status__c</field>
+            <value>
+                <stringValue>False Positive</stringValue>
+            </value>
+        </inputAssignments>
+        <inputReference>$Record.Fraud_Alert__r</inputReference>
+    </recordUpdates>
+    <recordUpdates>
+        <name>Resolve_Fraud_Alert</name>
+        <label>Resolve Fraud Alert</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Confirm_Fraud_Transaction</targetReference>
+        </connector>
+        <inputAssignments>
+            <field>Alert_Status__c</field>
+            <value>
+                <stringValue>Resolved</stringValue>
+            </value>
+        </inputAssignments>
+        <inputReference>$Record.Fraud_Alert__r</inputReference>
+    </recordUpdates>
+    <recordUpdates>
+        <name>Set_False_Positive_Resolution_Date</name>
+        <label>Set False Positive Resolution Date</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>END_ELEMENT_1</targetReference>
+        </connector>
+        <inputAssignments>
+            <field>Resolution_Date__c</field>
+            <value>
+                <elementReference>$Flow.CurrentDateTime</elementReference>
+            </value>
+        </inputAssignments>
+        <inputReference>$Record</inputReference>
+    </recordUpdates>
+    <recordUpdates>
+        <name>Set_Fraud_Resolution_Date</name>
+        <label>Set Fraud Resolution Date</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>END_ELEMENT_1</targetReference>
+        </connector>
+        <inputAssignments>
+            <field>Resolution_Date__c</field>
+            <value>
+                <elementReference>$Flow.CurrentDateTime</elementReference>
+            </value>
+        </inputAssignments>
+        <inputReference>$Record</inputReference>
+    </recordUpdates>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Check_Investigation_Result</targetReference>
+        </connector>
+        <doesRequireRecordChangedToMeetCriteria>true</doesRequireRecordChangedToMeetCriteria>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Investigation_Status__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Completed</stringValue>
+            </value>
+        </filters>
+        <object>Investigation__c</object>
+        <recordTriggerType>Update</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Active</status>
+</Flow>
